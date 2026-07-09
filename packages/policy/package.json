@@ -1,0 +1,9 @@
+{
+  "name": "@sovr/policy",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@sovr/protocol": "*",
+    "@sovr/kernel": "*"
+  }
+}

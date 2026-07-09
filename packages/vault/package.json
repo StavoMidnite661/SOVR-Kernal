@@ -1,0 +1,9 @@
+{
+  "name": "@sovr/vault",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@sovr/kernel": "*",
+    "@sovr/ledger": "*"
+  }
+}

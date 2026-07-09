@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: SOVR Financial OS API
+  version: 1.0.0-RC1
+  description: HTTP Runtime Substrate for SOVR Financial Infrastructure
+paths:
+  /api/commands:
+    post:
+      summary: Dispatch a Command
+      description: Submits a command to the CommandBus. Must pass identity, capability, and policy validation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandId, name, domain, actorId, payload]
+              properties:
+                commandId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                domain:
+                  type: string
+                actorId:
+                  type: string
+                payload:
+                  type: object
+      responses:
+        '200':
+          description: Command executed successfully
+        '400':
+          description: Validation or policy failure
+        '500':
+          description: Internal execution error
+  /api/ledger/balances/{accountId}:
+    get:
+      summary: Retrieve Ledger Balance
+      parameters:
+        - in: path
+          name: accountId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A list of balances for the account
+  /api/vault/balances/{accountId}:
+    get:
+      summary: Retrieve Vault Positions
+      parameters:
+        - in: path
+          name: accountId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vault asset balances
+  /api/health:
+    get:
+      summary: System Health
+      responses:
+        '200':
+          description: OK

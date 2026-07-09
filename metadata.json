@@ -1,0 +1,6 @@
+{
+  "name": "SOVR Core",
+  "description": "Enterprise-grade core banking kernel and ledger protocol with Vault, Ledger, Treasury, Policy, and Identity domains.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

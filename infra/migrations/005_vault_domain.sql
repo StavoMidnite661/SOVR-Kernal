@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS vault_accounts (
+  id VARCHAR(255) PRIMARY KEY,
+  owner_id VARCHAR(255) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS vault_balances (
+  account_id VARCHAR(255) NOT NULL,
+  asset VARCHAR(255) NOT NULL,
+  balance NUMERIC(24, 6) NOT NULL DEFAULT 0,
+  PRIMARY KEY (account_id, asset)
+);
+
+CREATE TABLE IF NOT EXISTS vault_locked_assets (
+  id VARCHAR(255) PRIMARY KEY,
+  account_id VARCHAR(255) NOT NULL,
+  asset VARCHAR(255) NOT NULL,
+  amount NUMERIC(24, 6) NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  locked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS vault_withdrawal_requests (
+  id VARCHAR(255) PRIMARY KEY,
+  account_id VARCHAR(255) NOT NULL,
+  asset VARCHAR(255) NOT NULL,
+  amount NUMERIC(24, 6) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  created_by VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

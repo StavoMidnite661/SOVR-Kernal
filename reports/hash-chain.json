@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-07-09T17:26:23.893Z",
+  "pgMem": {
+    "auditedEvents": 10000,
+    "valid": true,
+    "genesisHash": "be21dd8dfdc6c01c418a4795f4996dadd067b8bec657f8c73c2114c011b04415",
+    "terminalHash": "00dade17f18df7117149ee7b7815f5c1d5c33151a4b99261147be6fe617a51fc",
+    "merkleRoot": "64bf1cdd57be11b757f5763a3afd4e1ce55030c6d06845fb4340ba9a881f167a",
+    "ledgerHash": "bce7cccde27931a087e77c82b5a4f65857f614a29c340fd8c765edf02c8e6062"
+  },
+  "realPostgres": null
+}

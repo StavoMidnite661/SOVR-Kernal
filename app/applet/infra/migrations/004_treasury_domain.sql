@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS treasury_accounts (
+  id VARCHAR(255) PRIMARY KEY,
+  owner_id VARCHAR(255) NOT NULL,
+  currency VARCHAR(10) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS transfer_orders (
+  id VARCHAR(255) PRIMARY KEY,
+  from_account_id VARCHAR(255) NOT NULL,
+  to_account_id VARCHAR(255) NOT NULL,
+  amount NUMERIC(24, 6) NOT NULL,
+  currency VARCHAR(10) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  created_by VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS settlement_records (
+  id VARCHAR(255) PRIMARY KEY,
+  transfer_id VARCHAR(255) NOT NULL,
+  settlement_type VARCHAR(50) NOT NULL,
+  external_reference VARCHAR(255),
+  status VARCHAR(50) NOT NULL,
+  settled_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reserve_positions (
+  id VARCHAR(255) PRIMARY KEY,
+  asset VARCHAR(255) NOT NULL,
+  amount NUMERIC(24, 6) NOT NULL,
+  valuation_source VARCHAR(255) NOT NULL,
+  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

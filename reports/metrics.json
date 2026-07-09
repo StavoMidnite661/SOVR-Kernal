@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-07-09T17:26:23.893Z",
+  "pgMem": {
+    "concurrency100": {
+      "count": 100,
+      "durationMs": 2629,
+      "successes": 100,
+      "failures": 0,
+      "avg": 1263,
+      "p50": 1289,
+      "p95": 1325,
+      "p99": 1339,
+      "max": 1339
+    },
+    "concurrency1k": {
+      "count": 100,
+      "durationMs": 2629,
+      "successes": 100,
+      "failures": 0,
+      "avg": 1263,
+      "p50": 1289,
+      "p95": 1325,
+      "p99": 1339,
+      "max": 1339
+    },
+    "concurrency10k": {
+      "count": 10000,
+      "durationMs": 236790,
+      "successes": 10000,
+      "failures": 0,
+      "avg": 1474,
+      "p50": 1369,
+      "p95": 1704,
+      "p99": 1992,
+      "max": 2387
+    }
+  },
+  "realPostgres": null
+}
