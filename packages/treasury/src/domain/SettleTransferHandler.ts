@@ -33,7 +33,11 @@ export class SettleTransferHandler implements CommandHandler<SettleTransferComma
       version: transfer.version + 1,
       payload: {
         transferId: payload.transferId,
-        settlementType: payload.settlementType
+        settlementType: payload.settlementType,
+        sourceAccountId: transfer.sourceAccountId,
+        destinationAccountId: transfer.destinationAccountId,
+        amount: transfer.amount,
+        currency: transfer.currency
       },
       metadata: {
         actorId: context.identity.actorId,

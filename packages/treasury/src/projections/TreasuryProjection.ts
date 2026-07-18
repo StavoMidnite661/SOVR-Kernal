@@ -30,6 +30,11 @@ export class TreasuryProjection {
         `, [payload.accountId, payload.ownerId, payload.currency, 'ACTIVE']);
       }
 
+      if (envelope.eventType === 'treasury.account.funded') {
+        const payload = envelope.payload as any;
+        await this.upsertTreasuryBalance(payload.accountId, payload.currency, payload.amount);
+      }
+
       if (envelope.eventType === 'treasury.transfer.initiated') {
         const payload = envelope.payload as any;
         await this.pool.query(`
@@ -54,6 +59,9 @@ export class TreasuryProjection {
           INSERT INTO settlement_records (id, transfer_id, settlement_type, status, settled_at)
           VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
         `, [envelope.eventId, payload.transferId, payload.settlementType, 'COMPLETED']);
+        // Move treasury liquid balances.
+        await this.upsertTreasuryBalance(payload.sourceAccountId, payload.currency, -payload.amount);
+        await this.upsertTreasuryBalance(payload.destinationAccountId, payload.currency, payload.amount);
       }
 
       if (envelope.eventType === 'treasury.transfer.cancelled') {
@@ -74,6 +82,24 @@ export class TreasuryProjection {
       await this.pool.query('ROLLBACK');
       throw err;
     }
+  }
+
+  private async upsertTreasuryBalance(accountId: string, currency: string, change: number): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO treasury_balances (account_id, currency, balance)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (account_id, currency) DO UPDATE SET balance = treasury_balances.balance + $3`,
+      [accountId, currency, change]
+    );
+  }
+
+  async getTreasuryBalance(accountId: string, currency: string): Promise<number> {
+    const res = await this.pool.query(
+      'SELECT balance FROM treasury_balances WHERE account_id = $1 AND currency = $2',
+      [accountId, currency]
+    );
+    if (res.rows.length === 0) return 0;
+    return parseFloat(res.rows[0].balance);
   }
 
   async handleEvent(envelope: EventEnvelope): Promise<void> {

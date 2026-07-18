@@ -1,4 +1,4 @@
-# SOVR KERNEL GENESIS RC1
+> **Disclaimer:** These are project-authored design/status notes, **not** an independent security audit or certification. All claims must be re-verified. See `AUDIT_REPORT.md`.\n\n# SOVR KERNEL GENESIS RC1
 
 **Version:** 1.0.0-rc1
 **Milestone:** Genesis Hardening Complete

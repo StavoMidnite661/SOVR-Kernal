@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { EventEnvelope } from '@sovr/protocol';
+import { verifyEventSignature } from '../crypto/signature';
 
 export class EventStore {
   async saveSnapshot(aggregateId: string, aggregateType: string, version: number, state: any): Promise<void> {
@@ -32,6 +33,7 @@ export class EventStore {
         const prevQuery = `
           SELECT payload_hash FROM kernel_events 
           WHERE aggregate_id = $1 AND aggregate_sequence = $2
+          FOR UPDATE
         `;
         const prevRes = await this.pool.query(prevQuery, [envelope.aggregateId, envelope.aggregateSequence - 1]);
         if (prevRes.rows.length === 0) {
@@ -44,6 +46,11 @@ export class EventStore {
         if (envelope.previousHash !== 'GENESIS') {
           throw new Error(`HASH_MISMATCH: First event must have GENESIS previous_hash`);
         }
+      }
+
+      // Cryptographic signature verification (no-op when SOVR_SIGNING_SECRET is unset)
+      if (!verifyEventSignature(envelope.payloadHash, envelope.signature)) {
+        throw new Error(`SIGNATURE_MISMATCH: event signature invalid`);
       }
 
       const query = `

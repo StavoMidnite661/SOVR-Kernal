@@ -1,0 +1,15 @@
+{
+  "warning": "AUTOMATED SELF-TEST ONLY — NOT AN INDEPENDENT AUDIT OR CERTIFICATION",
+  "generatedAt": "2026-07-18T09:26:41.373Z",
+  "pgMemOnline": true,
+  "realPostgresOnline": false,
+  "realPostgresError": "Connection refused",
+  "replay": {
+    "events": 10000,
+    "match": "MATCH"
+  },
+  "concurrency": {
+    "run100": 100,
+    "run1000": 1000
+  }
+}

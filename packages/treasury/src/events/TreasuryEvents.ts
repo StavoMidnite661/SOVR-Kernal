@@ -9,6 +9,16 @@ export interface TreasuryAccountCreatedEvent extends DomainEvent {
   };
 }
 
+export interface TreasuryAccountFundedEvent extends DomainEvent {
+  eventType: 'treasury.account.funded';
+  payload: {
+    accountId: string;
+    amount: number;
+    currency: string;
+    reference?: string;
+  };
+}
+
 export interface TransferInitiatedEvent extends DomainEvent {
   eventType: 'treasury.transfer.initiated';
   payload: {
@@ -33,6 +43,10 @@ export interface TransferSettledEvent extends DomainEvent {
   payload: {
     transferId: string;
     settlementType: string;
+    sourceAccountId: string;
+    destinationAccountId: string;
+    amount: number;
+    currency: string;
   };
 }
 
@@ -46,6 +60,7 @@ export interface TransferCancelledEvent extends DomainEvent {
 
 export type TreasuryEvent = 
   | TreasuryAccountCreatedEvent 
+  | TreasuryAccountFundedEvent
   | TransferInitiatedEvent 
   | TransferApprovedEvent 
   | TransferSettledEvent 

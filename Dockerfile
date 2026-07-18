@@ -9,6 +9,7 @@ RUN npm install
 
 COPY server.ts ./
 RUN npm run build
+RUN npm run build:server
 
 FROM node:22-alpine AS runner
 

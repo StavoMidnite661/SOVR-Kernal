@@ -1,4 +1,4 @@
-# SOVR Kernel Implementation Specification
+> **Disclaimer:** These are project-authored design/status notes, **not** an independent security audit or certification. All claims (including any "production-ready" language) must be re-verified. See `AUDIT_REPORT.md` for an independent review.\n\n# SOVR Kernel Implementation Specification
 
 This document serves as the bridge between the SOVR Financial OS constitutional directives (`SOVR_CORE_DIRECTIVES.md`) and the actual codebase. It provides the exact implementation details required to build the foundational kernel.
 

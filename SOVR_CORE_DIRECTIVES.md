@@ -1,4 +1,4 @@
-# SOVR Financial OS - Core Directives & Kernel Production Implementation Plan
+> **Disclaimer:** These are project-authored design/status notes, **not** an independent security audit or certification. All claims (including any "production-ready" language) must be re-verified. See `AUDIT_REPORT.md` for an independent review.\n\n# SOVR Financial OS - Core Directives & Kernel Production Implementation Plan
 
 ## Core Directives
 

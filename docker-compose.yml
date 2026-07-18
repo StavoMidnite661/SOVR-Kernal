@@ -22,7 +22,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: ["node", "dist/worker.cjs"] # Assumes a background worker process for projections/sagas
+    command: ["node", "dist/server.cjs"] # Background worker not yet implemented; runs the API server for now
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgres://postgres:postgres@postgres:5432/sovr
