@@ -1,4 +1,4 @@
-# SOVR TREASURY RC1
+> **Disclaimer:** These are project-authored design/status notes, **not** an independent security audit or certification. All claims (including any "production-ready" language) must be re-verified. See `AUDIT_REPORT.md` for an independent review.\n\n# SOVR TREASURY RC1
 
 **Version:** 1.0.0-rc1
 **Milestone:** Treasury Domain Implementation Complete

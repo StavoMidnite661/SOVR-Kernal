@@ -4,6 +4,7 @@ import { EventStore } from '../event-store/EventStore';
 import { v4 as uuidv4 } from 'uuid';
 import { createHash } from 'crypto';
 import { Pool } from 'pg';
+import { signEvent } from '../crypto/signature';
 
 export interface CommandHandler<TCommand extends Command> {
   handle(context: ExecutionContext<TCommand>): Promise<DomainEvent[]>;
@@ -93,7 +94,8 @@ export class CommandBus {
         const previousHash = streamHashes.get(event.aggregateId)!;
         const payloadStr = JSON.stringify(event.payload);
         const payloadHash = createHash('sha256').update(previousHash + payloadStr).digest('hex');
-        
+        const signature = signEvent(payloadHash);
+
         await this.eventStore.appendEvent({
           eventId: event.eventId,
           eventType: event.eventType,
@@ -101,20 +103,20 @@ export class CommandBus {
           aggregateType: event.aggregateType,
           domain: command.domain,
           partitionKey: event.aggregateId,
-          globalSequence: 0, 
+          globalSequence: 0,
           aggregateSequence: event.version,
           causationId: context.causationId,
           correlationId: context.correlationId,
           actorId: context.identity.actorId,
           actorTrustTier: context.identity.trustTier,
           capability: command.name,
-          scope: '*', 
+          scope: '*',
           policyDecision: context.policyDecision.decisionId,
           previousHash: previousHash,
           payloadHash: payloadHash,
           payload: event.payload,
           createdAt: new Date(),
-          signature: 'sig'
+          signature
         });
         
         streamHashes.set(event.aggregateId, payloadHash);

@@ -1,90 +1,39 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { newDb } from 'pg-mem';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { EventStore, CommandBus, ValidatorPipeline } from '@sovr/kernel';
 import { CreateAccountHandler } from '@sovr/ledger/src/domain/CreateAccountHandler';
 import { PostJournalHandler } from '@sovr/ledger/src/domain/PostJournalHandler';
 import { BalanceProjection } from '@sovr/ledger/src/projections/BalanceProjection';
 import { CreateAccountCommand } from '@sovr/ledger/src/commands/CreateAccountCommand';
 import { PostJournalCommand } from '@sovr/ledger/src/commands/PostJournalCommand';
+import { v4 as uuidv4 } from 'uuid';
+import { getPool, runMigrations, truncateAll, dbAvailable } from './helpers/db';
 
-describe('SOVR deterministic execution', () => {
-  let pool: any;
+const pool = getPool();
+const DB_AVAILABLE = await dbAvailable(pool).catch(() => false);
+
+describe.skipIf(!DB_AVAILABLE)('SOVR deterministic execution', () => {
   let eventStore: EventStore;
   let validator: ValidatorPipeline;
   let commandBus: CommandBus;
   let ledgerProjection: BalanceProjection;
 
   beforeAll(async () => {
-    const db = newDb();
-    
-    // Create tables in pg-mem
-    db.public.query(`
-      CREATE TABLE IF NOT EXISTS kernel_events (
-        event_id VARCHAR(255) PRIMARY KEY,
-        event_type VARCHAR(255) NOT NULL,
-        aggregate_id VARCHAR(255) NOT NULL,
-        aggregate_type VARCHAR(255) NOT NULL,
-        domain VARCHAR(255) NOT NULL,
-        partition_key VARCHAR(255) NOT NULL,
-        global_sequence SERIAL,
-        aggregate_sequence BIGINT NOT NULL,
-        causation_id VARCHAR(255) NOT NULL,
-        correlation_id VARCHAR(255) NOT NULL,
-        actor_id VARCHAR(255) NOT NULL,
-        actor_trust_tier INT NOT NULL,
-        capability VARCHAR(255) NOT NULL,
-        scope VARCHAR(255) NOT NULL,
-        policy_decision VARCHAR(255) NOT NULL,
-        previous_hash VARCHAR(255) NOT NULL,
-        payload_hash VARCHAR(255) NOT NULL,
-        payload JSONB NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        signature VARCHAR(512) NOT NULL
-      );
-      
-      CREATE TABLE IF NOT EXISTS command_results (
-        command_id VARCHAR(255) PRIMARY KEY,
-        actor_id VARCHAR(255) NOT NULL,
-        correlation_id VARCHAR(255) NOT NULL,
-        status VARCHAR(50) NOT NULL,
-        result_hash VARCHAR(255),
-        execution_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        error_code VARCHAR(255),
-        error_message TEXT
-      );
-
-      CREATE TABLE IF NOT EXISTS projection_checkpoints (
-        projection_name VARCHAR(255) NOT NULL,
-        partition_key VARCHAR(255) NOT NULL,
-        last_event_sequence BIGINT NOT NULL,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (projection_name, partition_key)
-      );
-
-      CREATE TABLE IF NOT EXISTS account_balances (
-        account_id VARCHAR(255) NOT NULL,
-        currency VARCHAR(10) NOT NULL,
-        balance FLOAT NOT NULL DEFAULT 0,
-        PRIMARY KEY (account_id, currency)
-      );
-    `);
-
-    // Connect via pg module wrapper from pg-mem
-    pool = db.adapters.createPg().Pool;
-
-    const actualPool = new pool();
-
-    eventStore = new EventStore(actualPool);
+    await runMigrations(pool);
+    eventStore = new EventStore(pool);
     validator = new ValidatorPipeline();
-    commandBus = new CommandBus(validator, eventStore, actualPool);
-    ledgerProjection = new BalanceProjection(actualPool);
+    commandBus = new CommandBus(validator, eventStore, pool);
+    ledgerProjection = new BalanceProjection(pool);
 
     commandBus.registerHandler('ledger.account.create', new CreateAccountHandler());
     commandBus.registerHandler('ledger.journal.post', new PostJournalHandler());
   });
 
+  beforeEach(async () => {
+    await truncateAll(pool);
+  });
+
   afterAll(async () => {
-    // pg-mem pool doesn't strictly need closing but we can try
+    await pool.end();
   });
 
   it('creates account and produces valid ledger state', async () => {
@@ -129,13 +78,12 @@ describe('SOVR deterministic execution', () => {
     const events = await eventStore.readStream(journalId);
     expect(events.length).toBeGreaterThan(0);
 
-    // Manually run projection for test purposes
     for (const event of events) {
       await ledgerProjection.apply(event);
     }
 
     const balance = await ledgerProjection.getBalance(accountId, 'USD');
-    expect(balance).toEqual(100); 
+    expect(balance).toEqual(100);
   });
 
   it('rejects unbalanced journal entries', async () => {
@@ -161,9 +109,8 @@ describe('SOVR deterministic execution', () => {
   });
 
   it('prevents event concurrency issues via version mismatch', async () => {
-    // Attempt to manually append an event with a wrong sequence / hash
     const badEvent = {
-      eventId: 'evt-bad',
+      eventId: uuidv4(),
       eventType: 'ledger.account.created',
       aggregateId: 'acc-concurrent',
       aggregateType: 'account',
@@ -206,11 +153,10 @@ describe('SOVR deterministic execution', () => {
         currency: 'USD'
       }
     };
-    
+
     await commandBus.execute(cmd);
     const events = await eventStore.readStream(jId);
-    
-    // Apply event twice
+
     await ledgerProjection.apply(events[0]);
     await ledgerProjection.apply(events[0]); // Second time should be ignored due to checkpoint
 

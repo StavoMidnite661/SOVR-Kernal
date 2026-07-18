@@ -1,8 +1,8 @@
 import { EventEnvelope, CommandBus } from '@sovr/kernel';
-import { PostJournalCommand } from '@sovr/ledger/src/commands/PostJournalCommand';
+import { PostJournalCommand, BalanceProjection } from '@sovr/ledger';
 import { SettleTransferCommand } from '../commands/SettleTransfer';
 import { CancelTransferCommand } from '../commands/CancelTransfer';
-import { BalanceProjection } from '@sovr/ledger/src/projections/BalanceProjection';
+import { TreasuryProjection } from '../projections/TreasuryProjection';
 import { TransferApprovedEvent, TreasuryEvent } from '../events/TreasuryEvents';
 import { Transfer } from '../domain/Transfer';
 
@@ -10,7 +10,8 @@ export class TransferSettlementSaga {
   constructor(
     private commandBus: CommandBus,
     private balanceProjection: BalanceProjection,
-    private eventStore: any // Any or EventStore
+    private eventStore: any, // Any or EventStore
+    private treasuryProjection?: TreasuryProjection
   ) {}
 
   async onEvent(envelope: EventEnvelope): Promise<void> {
@@ -27,8 +28,11 @@ export class TransferSettlementSaga {
 
         const transfer = new Transfer(events);
 
-        // Reserve Check / Liquidity Check
-        const balance = await this.balanceProjection.getBalance(transfer.sourceAccountId, transfer.currency);
+        // Reserve Check / Liquidity Check (treasury liquid balances)
+        const treasuryProj = this.treasuryProjection;
+        const balance = treasuryProj
+          ? await treasuryProj.getTreasuryBalance(transfer.sourceAccountId, transfer.currency)
+          : await this.balanceProjection.getBalance(transfer.sourceAccountId, transfer.currency);
         if (balance < transfer.amount) {
           // Insufficient liquidity
           const cancelCmd: CancelTransferCommand = {
